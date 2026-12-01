@@ -2014,7 +2014,6 @@ async function doReset(){
       p_month: w.month, p_week: w.week, p_label: w.label,
       p_force: wkExists
     });
-    try{ await rpc("reset_diary", {}); }catch(e){}
     okPin = ""; lastEntry = null;
     document.getElementById("veil-ok").classList.remove("on");
     try{ await loadArchives(); }catch(e){}
