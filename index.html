@@ -473,6 +473,7 @@ body{
 .toast button{background:none;border:0;color:var(--stone);cursor:pointer;
   text-decoration:underline;text-underline-offset:3px;font-size:12px;font-family:var(--body);padding:4px}
 .loading{text-align:center;color:var(--ink-dim);font-size:12.5px;padding:40px 0;letter-spacing:.1em}
+.names .loading,.diary-table .loading{grid-column:1/-1;padding:24px 0}
 
 .yearhead{
   font-family:var(--display);font-size:15px;letter-spacing:.12em;color:var(--ink-dim);
@@ -673,14 +674,14 @@ body{
       </button>
       <div class="sm-body" id="sm-body">
         <p class="sm-subtitle">동행일기 작성여부</p>
-        <div class="diary-table" id="diary-table"></div>
+        <div class="diary-table" id="diary-table"><p class="loading">기록을 불러오는 중…</p></div>
       </div>
     </div>
 
     <p class="ask">당신은 누구입니까?</p>
     <p class="sub">이름을 고르면 그 이름으로 기록됩니다</p>
 
-    <div class="names" id="names"></div>
+    <div class="names" id="names"><p class="loading">이름을 불러오는 중…</p></div>
     <button class="ghost gap" id="go-rank">이번주 점수랭킹</button>
     <button class="ghost" id="go-activity-log">로그 기록</button>
     <button class="ghost" id="go-arch-1">지난 기록 보기</button>
@@ -2271,14 +2272,16 @@ async function undo(){
 }
 
 (async () => {
-  buildNames();
-  buildDiaryTable();
   buildPad();
   setAmount(0);
   try{ await loadBlindState(); }catch(e){}
   try{ await loadArchives(); }catch(e){}
   try{ await load(); }
-  catch(e){ note("기록을 불러오지 못했습니다 · 연결을 확인해 주세요"); }
+  catch(e){
+    note("기록을 불러오지 못했습니다 · 연결을 확인해 주세요");
+    buildNames();
+    buildDiaryTable();
+  }
   try{ await loadLeader(); renderLeader(); }
   catch(e){
     document.getElementById("leader-box").classList.add("hide");
