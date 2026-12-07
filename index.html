@@ -1214,7 +1214,8 @@ function renderLeader(){
   orderBox.classList.remove("hide");
   const names = leaderData.names;
   const idx = ((leaderData.current_idx % names.length) + names.length) % names.length;
-  const next = names[(idx + 1) % names.length];
+  const isLast = idx === names.length - 1;
+  const next = isLast ? "새로 추첨" : names[idx + 1];
   document.getElementById("leader-name").textContent = names[idx];
   document.getElementById("leader-order").innerHTML = names.map((n, i) =>
     i === idx ? '<span class="cur">' + n + '</span>' : n
