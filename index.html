@@ -203,8 +203,8 @@ body{
   width:14px;height:14px;border-radius:4px;flex:none;
   background:var(--paper-3);border:1px solid rgba(46,40,34,.14);
 }
+.mission-day.orange{background:#E08D3C;border-color:#A65F1F}
 .mission-day.green{background:#7FA66B;border-color:#5E8651}
-.mission-day.gold{background:#C9A03F;border-color:#8A6819}
 .mission-cta{
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer;
   background:var(--clay);border:0;border-radius:3px;color:#FFF7F3;
@@ -807,6 +807,13 @@ body{
     <button class="solid timer-stop hide" id="timer-stop">종료</button>
     <p class="timer-note" id="timer-note"></p>
     <button class="back" id="back-who-7">← 처음으로</button>
+  </section>
+
+  <section id="s-mission-pick" class="screen">
+    <p class="ask">당신은 누구입니까?</p>
+    <p class="sub">이름을 고르면 특별미션 영상을 시청합니다</p>
+    <div class="names" id="mission-names"><p class="loading">이름을 불러오는 중…</p></div>
+    <button class="back" id="back-who-9">← 처음으로</button>
   </section>
 
   <section id="s-mission" class="screen">
@@ -1537,7 +1544,6 @@ function show(id){
   document.getElementById(id).classList.add("on");
   document.querySelector(".mark").classList.toggle("hide", id === "s-changelog" || id === "s-medal-guide");
   window.scrollTo({top:0, behavior:"instant"});
-  if(id !== "s-mission") missionFlow = false;
 }
 
 function buildNames(){
@@ -1553,19 +1559,14 @@ function buildNames(){
       '<span>' + n + '</span>' +
       '<span class="total">최고 <b>' + bestScore(n) + '</b>점</span>' +
       (badgeHTML(n) || '<span class="badges"></span>');
-    b.onclick = () => {
-      me = n;
-      if(missionFlow){ missionFlow = false; openMissionVideo(); }
-      else openChoose();
-    };
+    b.onclick = () => { me = n; openChoose(); };
     box.appendChild(b);
   });
   buildMissionList();
+  buildMissionNames();
 }
 
 /* ── 이번 주 특별미션 ───────────────────────── */
-
-let missionFlow = false;
 
 function buildMissionList(){
   const box = document.getElementById("mission-list");
@@ -1575,12 +1576,25 @@ function buildMissionList(){
     const d = data[n] || {};
     const daysHTML = MISSION_DAYS.map(k => {
       const c = d[k] || 0;
-      const cls = c >= 2 ? " gold" : c >= 1 ? " green" : "";
+      const cls = c >= 2 ? " green" : c >= 1 ? " orange" : "";
       return '<span class="mission-day' + cls + '"></span>';
     }).join("");
     box.innerHTML +=
       '<div class="mission-row"><span class="mission-name">' + n + '</span>' +
       '<div class="mission-days">' + daysHTML + '</div></div>';
+  });
+}
+
+function buildMissionNames(){
+  const box = document.getElementById("mission-names");
+  if(!box) return;
+  box.innerHTML = "";
+  NAMES.forEach(n => {
+    const b = document.createElement("button");
+    b.className = "name";
+    b.innerHTML = '<span>' + n + '</span>';
+    b.onclick = () => { me = n; openMissionVideo(); };
+    box.appendChild(b);
   });
 }
 
@@ -2166,10 +2180,8 @@ document.querySelectorAll("#pray-picker .method-opt").forEach(b => {
 document.getElementById("go-timer").onclick = () => openTimer();
 document.getElementById("back-who-7").onclick = () => { stopTimer(); show("s-who"); };
 
-document.getElementById("mission-cta").onclick = () => {
-  missionFlow = true;
-  document.getElementById("names").scrollIntoView({ behavior: "smooth", block: "start" });
-};
+document.getElementById("mission-cta").onclick = () => show("s-mission-pick");
+document.getElementById("back-who-9").onclick = () => show("s-who");
 document.getElementById("mission-play-overlay").onclick = () => {
   const v = document.getElementById("mission-video");
   v.play();
