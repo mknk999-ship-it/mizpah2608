@@ -214,18 +214,24 @@ body{
 .mission-cta:hover,.mission-cta:focus-visible{filter:brightness(1.08)}
 .mission-cta svg{width:15px;height:15px;flex:none}
 
-.mission-video-wrap{position:relative;margin-bottom:22px;border-radius:10px;overflow:hidden;background:#000}
+.mission-video-wrap{position:relative;margin-bottom:22px;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
 .mission-video{display:block;width:100%;aspect-ratio:16/9;background:#000}
-.mission-play-overlay{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.28);border:0;cursor:pointer;color:#FFF7F3;
+.mission-controls{
+  position:absolute;inset:0;background:rgba(0,0,0,.18);
+  transition:opacity .25s;opacity:1;
+}
+.mission-controls.hide{opacity:0;pointer-events:none}
+.mission-playpause-btn{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:60px;height:60px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.35);border:0;cursor:pointer;color:#FFF7F3;
   transition:background .2s;
 }
-.mission-play-overlay:hover,.mission-play-overlay:focus-visible{background:rgba(0,0,0,.4)}
-.mission-play-overlay.hide{display:none}
-.mission-play-overlay svg{width:60px;height:60px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+.mission-playpause-btn:hover,.mission-playpause-btn:focus-visible{background:rgba(0,0,0,.5)}
+.mission-playpause-btn svg{width:30px;height:30px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
 .mission-fullscreen-btn{
-  position:absolute;right:10px;bottom:10px;width:34px;height:34px;z-index:2;
+  position:absolute;right:10px;bottom:10px;width:34px;height:34px;
   display:flex;align-items:center;justify-content:center;
   background:rgba(0,0,0,.45);border:0;border-radius:7px;color:#FFF7F3;cursor:pointer;
   transition:background .2s;
@@ -833,14 +839,16 @@ body{
     <p class="ask" style="font-size:17px;margin-bottom:22px">특별미션 영상</p>
     <div class="mission-video-wrap" id="mission-video-wrap">
       <video id="mission-video" class="mission-video" src="mission-video.mp4" playsinline preload="metadata"></video>
-      <button class="mission-play-overlay" id="mission-play-overlay" aria-label="재생">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-      </button>
-      <button class="mission-fullscreen-btn" id="mission-fullscreen-btn" aria-label="전체화면">
-        <svg id="mission-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>
-        </svg>
-      </button>
+      <div class="mission-controls" id="mission-controls">
+        <button class="mission-playpause-btn" id="mission-playpause-btn" aria-label="재생/일시정지">
+          <svg id="mission-playpause-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="mission-fullscreen-btn" id="mission-fullscreen-btn" aria-label="전체화면">
+          <svg id="mission-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <button class="solid" id="mission-complete" disabled>시청완료</button>
     <p class="err" id="mission-err"></p>
@@ -1620,7 +1628,9 @@ function openMissionVideo(){
   const v = document.getElementById("mission-video");
   v.pause();
   v.currentTime = 0;
-  document.getElementById("mission-play-overlay").classList.remove("hide");
+  clearTimeout(missionControlsTimer);
+  document.getElementById("mission-controls").classList.remove("hide");
+  updatePlayPauseIcon();
   const btn = document.getElementById("mission-complete");
   btn.disabled = true;
   btn.textContent = "시청완료";
@@ -2199,13 +2209,36 @@ document.getElementById("back-who-7").onclick = () => { stopTimer(); show("s-who
 
 document.getElementById("mission-cta").onclick = () => show("s-mission-pick");
 document.getElementById("back-who-9").onclick = () => show("s-who");
-document.getElementById("mission-play-overlay").onclick = () => {
+
+const PLAY_ICON = '<path d="M8 5v14l11-7z"/>';
+const PAUSE_ICON = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+let missionControlsTimer = null;
+
+function updatePlayPauseIcon(){
   const v = document.getElementById("mission-video");
-  v.play();
-  document.getElementById("mission-play-overlay").classList.add("hide");
+  document.getElementById("mission-playpause-icon").innerHTML = v.paused ? PLAY_ICON : PAUSE_ICON;
+}
+function showMissionControls(){
+  const controls = document.getElementById("mission-controls");
+  controls.classList.remove("hide");
+  clearTimeout(missionControlsTimer);
+  const v = document.getElementById("mission-video");
+  if(!v.paused){
+    missionControlsTimer = setTimeout(() => controls.classList.add("hide"), 2500);
+  }
+}
+document.getElementById("mission-video-wrap").addEventListener("click", showMissionControls);
+document.getElementById("mission-playpause-btn").onclick = (e) => {
+  e.stopPropagation();
+  const v = document.getElementById("mission-video");
+  if(v.paused) v.play(); else v.pause();
 };
+document.getElementById("mission-video").addEventListener("play", () => { updatePlayPauseIcon(); showMissionControls(); });
+document.getElementById("mission-video").addEventListener("pause", () => { updatePlayPauseIcon(); showMissionControls(); });
 document.getElementById("mission-video").addEventListener("ended", () => {
   document.getElementById("mission-complete").disabled = false;
+  updatePlayPauseIcon();
+  showMissionControls();
 });
 
 const FULLSCREEN_EXPAND_ICON = '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>';
@@ -2215,7 +2248,8 @@ function updateFullscreenIcon(){
   const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
   icon.innerHTML = isFs ? FULLSCREEN_COMPRESS_ICON : FULLSCREEN_EXPAND_ICON;
 }
-document.getElementById("mission-fullscreen-btn").onclick = () => {
+document.getElementById("mission-fullscreen-btn").onclick = (e) => {
+  e.stopPropagation();
   const v = document.getElementById("mission-video");
   const wrap = document.getElementById("mission-video-wrap");
   if(document.fullscreenElement || document.webkitFullscreenElement){
@@ -2227,12 +2261,14 @@ document.getElementById("mission-fullscreen-btn").onclick = () => {
   }else if(wrap.webkitRequestFullscreen){
     wrap.webkitRequestFullscreen();
   }
+  showMissionControls();
 };
 document.addEventListener("fullscreenchange", updateFullscreenIcon);
 document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
 
 document.getElementById("back-who-8").onclick = () => {
   document.getElementById("mission-video").pause();
+  clearTimeout(missionControlsTimer);
   if(document.fullscreenElement || document.webkitFullscreenElement){
     (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   }
