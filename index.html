@@ -188,6 +188,43 @@ body{
 .leader-order-box{text-align:center;margin-top:22px}
 .leader-order-box.hide{display:none}
 
+.mission-box{
+  background:var(--paper-2);border:1px solid rgba(46,40,34,.1);border-radius:14px;
+  padding:20px 18px 18px;margin-bottom:28px;
+}
+.mission-eyebrow{
+  text-align:center;font-size:11.5px;letter-spacing:.2em;color:var(--ink-dim);margin-bottom:14px;
+}
+.mission-list{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.mission-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mission-name{font-size:13px;color:var(--ink);letter-spacing:.02em}
+.mission-days{display:flex;gap:5px}
+.mission-day{
+  width:14px;height:14px;border-radius:4px;flex:none;
+  background:var(--paper-3);border:1px solid rgba(46,40,34,.14);
+}
+.mission-day.green{background:#7FA66B;border-color:#5E8651}
+.mission-day.gold{background:#C9A03F;border-color:#8A6819}
+.mission-cta{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer;
+  background:var(--clay);border:0;border-radius:3px;color:#FFF7F3;
+  font-family:var(--body);font-weight:600;font-size:14px;letter-spacing:.1em;padding:15px;
+  transition:filter .2s;
+}
+.mission-cta:hover,.mission-cta:focus-visible{filter:brightness(1.08)}
+.mission-cta svg{width:15px;height:15px;flex:none}
+
+.mission-video-wrap{position:relative;margin-bottom:22px;border-radius:10px;overflow:hidden;background:#000}
+.mission-video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.mission-play-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.28);border:0;cursor:pointer;color:#FFF7F3;
+  transition:background .2s;
+}
+.mission-play-overlay:hover,.mission-play-overlay:focus-visible{background:rgba(0,0,0,.4)}
+.mission-play-overlay.hide{display:none}
+.mission-play-overlay svg{width:60px;height:60px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+
 /* 활동 기록 */
 .log-date{
   text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
@@ -637,6 +674,15 @@ body{
 
   <section id="s-who" class="screen on">
 
+    <div class="mission-box" id="mission-box">
+      <p class="mission-eyebrow">이번주 특별미션</p>
+      <div class="mission-list" id="mission-list"></div>
+      <button class="mission-cta" id="mission-cta">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span>특별미션</span>
+      </button>
+    </div>
+
     <p class="ask">당신은 누구입니까?</p>
     <p class="sub">이름을 고르면 그 이름으로 기록됩니다</p>
 
@@ -761,6 +807,20 @@ body{
     <button class="solid timer-stop hide" id="timer-stop">종료</button>
     <p class="timer-note" id="timer-note"></p>
     <button class="back" id="back-who-7">← 처음으로</button>
+  </section>
+
+  <section id="s-mission" class="screen">
+    <p class="who" id="mission-who">—</p>
+    <p class="ask" style="font-size:17px;margin-bottom:22px">특별미션 영상</p>
+    <div class="mission-video-wrap">
+      <video id="mission-video" class="mission-video" src="mission-video.mp4" playsinline preload="metadata"></video>
+      <button class="mission-play-overlay" id="mission-play-overlay" aria-label="재생">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <button class="solid" id="mission-complete" disabled>시청완료</button>
+    <p class="err" id="mission-err"></p>
+    <button class="back" id="back-who-8">← 처음으로</button>
   </section>
 
   <section id="s-rank" class="screen">
@@ -991,6 +1051,7 @@ let curArchLabel = "";   // 현재 열람 중인 지난 주 기록의 라벨
 let actLogFrom = "s-who"; // 활동 기록 화면에서 돌아갈 위치
 
 const DIARY_DAYS = ["mon","tue","wed","thu","fri","sat","sun"];
+const MISSION_DAYS = ["mission_mon","mission_tue","mission_wed","mission_thu","mission_fri"];
 
 function blank(){
   const o = {};
@@ -999,6 +1060,7 @@ function blank(){
     pray_dawn:0, pray_dawn_date:null, pray_min:0, pray_letter:0,
     diary_mon:false, diary_tue:false, diary_wed:false, diary_thu:false,
     diary_fri:false, diary_sat:false, diary_sun:false,
+    mission_mon:0, mission_tue:0, mission_wed:0, mission_thu:0, mission_fri:0,
     at:0
   });
   return o;
@@ -1022,8 +1084,16 @@ function diaryCountOf(n){
 function diaryScoreOf(n){
   return diaryCountOf(n) * 10;
 }
+/* 특별미션: 하루 최대 2회까지 1회당 10점 (주중 기록이 있는 요일만 집계) */
+function missionPointsFromFields(obj){
+  return MISSION_DAYS.reduce((sum, k) => sum + Math.min(obj[k] || 0, 2) * 10, 0);
+}
+function missionScoreOf(n){
+  const d = data[n];
+  return d ? missionPointsFromFields(d) : 0;
+}
 function scoreOf(n){
-  return readScoreOf(n) + prayScoreOf(n) + diaryScoreOf(n);
+  return readScoreOf(n) + prayScoreOf(n) + diaryScoreOf(n) + missionScoreOf(n);
 }
 function todayStr(){
   const d = new Date();
@@ -1075,7 +1145,8 @@ async function rpc(fn, body){
 async function load(){
   const r = await fetch(
     SUPA_URL + "/rest/v1/mizpah_readers?select=name,total,ear,eye,hm,pray_dawn,pray_dawn_date,pray_min,pray_letter," +
-      "diary_mon,diary_tue,diary_wed,diary_thu,diary_fri,diary_sat,diary_sun,updated_at",
+      "diary_mon,diary_tue,diary_wed,diary_thu,diary_fri,diary_sat,diary_sun," +
+      "mission_mon,mission_tue,mission_wed,mission_thu,mission_fri,updated_at",
     { headers: H, cache: "no-store" }
   );
   if(!r.ok) throw new Error(await r.text());
@@ -1090,6 +1161,9 @@ async function load(){
       diary_mon: !!row.diary_mon, diary_tue: !!row.diary_tue, diary_wed: !!row.diary_wed,
       diary_thu: !!row.diary_thu, diary_fri: !!row.diary_fri, diary_sat: !!row.diary_sat,
       diary_sun: !!row.diary_sun,
+      mission_mon: row.mission_mon || 0, mission_tue: row.mission_tue || 0,
+      mission_wed: row.mission_wed || 0, mission_thu: row.mission_thu || 0,
+      mission_fri: row.mission_fri || 0,
       at: row.updated_at ? Date.parse(row.updated_at) : 0
     };
   });
@@ -1321,7 +1395,7 @@ function pointsOf(p){
     const diaryCount = DIARY_DAYS.reduce((c, day) => c + (p["diary_" + day] ? 1 : 0), 0);
     return (p.ear||0) + (p.eye||0)*1.5 + (p.hm||0)*2 +
            (p.pray_dawn||0)*dawnPointsFor(p.name) + (p.pray_min||0)*4 + (p.pray_letter||0)*10 +
-           diaryCount*10;
+           diaryCount*10 + missionPointsFromFields(p);
   }
   return p.total || 0;
 }
@@ -1463,6 +1537,7 @@ function show(id){
   document.getElementById(id).classList.add("on");
   document.querySelector(".mark").classList.toggle("hide", id === "s-changelog" || id === "s-medal-guide");
   window.scrollTo({top:0, behavior:"instant"});
+  if(id !== "s-mission") missionFlow = false;
 }
 
 function buildNames(){
@@ -1478,12 +1553,49 @@ function buildNames(){
       '<span>' + n + '</span>' +
       '<span class="total">최고 <b>' + bestScore(n) + '</b>점</span>' +
       (badgeHTML(n) || '<span class="badges"></span>');
-    b.onclick = () => { me = n; openChoose(); };
+    b.onclick = () => {
+      me = n;
+      if(missionFlow){ missionFlow = false; openMissionVideo(); }
+      else openChoose();
+    };
     box.appendChild(b);
+  });
+  buildMissionList();
+}
+
+/* ── 이번 주 특별미션 ───────────────────────── */
+
+let missionFlow = false;
+
+function buildMissionList(){
+  const box = document.getElementById("mission-list");
+  if(!box) return;
+  box.innerHTML = "";
+  NAMES.forEach(n => {
+    const d = data[n] || {};
+    const daysHTML = MISSION_DAYS.map(k => {
+      const c = d[k] || 0;
+      const cls = c >= 2 ? " gold" : c >= 1 ? " green" : "";
+      return '<span class="mission-day' + cls + '"></span>';
+    }).join("");
+    box.innerHTML +=
+      '<div class="mission-row"><span class="mission-name">' + n + '</span>' +
+      '<div class="mission-days">' + daysHTML + '</div></div>';
   });
 }
 
-/* ── 이번 주 특별미션 · 동행일기 작성여부 ───────── */
+function openMissionVideo(){
+  document.getElementById("mission-who").textContent = me;
+  const v = document.getElementById("mission-video");
+  v.pause();
+  v.currentTime = 0;
+  document.getElementById("mission-play-overlay").classList.remove("hide");
+  const btn = document.getElementById("mission-complete");
+  btn.disabled = true;
+  btn.textContent = "시청완료";
+  document.getElementById("mission-err").textContent = "";
+  show("s-mission");
+}
 
 /* ── 터치 입력 ────────────────────────────── */
 
@@ -2053,6 +2165,44 @@ document.querySelectorAll("#pray-picker .method-opt").forEach(b => {
 
 document.getElementById("go-timer").onclick = () => openTimer();
 document.getElementById("back-who-7").onclick = () => { stopTimer(); show("s-who"); };
+
+document.getElementById("mission-cta").onclick = () => {
+  missionFlow = true;
+  document.getElementById("names").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+document.getElementById("mission-play-overlay").onclick = () => {
+  const v = document.getElementById("mission-video");
+  v.play();
+  document.getElementById("mission-play-overlay").classList.add("hide");
+};
+document.getElementById("mission-video").addEventListener("ended", () => {
+  document.getElementById("mission-complete").disabled = false;
+});
+document.getElementById("back-who-8").onclick = () => {
+  document.getElementById("mission-video").pause();
+  show("s-who");
+};
+document.getElementById("mission-complete").onclick = async () => {
+  const btn = document.getElementById("mission-complete");
+  const err = document.getElementById("mission-err");
+  btn.disabled = true; btn.textContent = "저장하는 중…"; err.textContent = "";
+  try{
+    const res = await rpc("add_mission", { p_name: me });
+    await load();
+    if(res && res.scored){
+      logActivity(currentWeekKey(), "mission", me + "님이 특별미션 영상을 시청했습니다 (+10점)");
+      btn.textContent = "완료 (+10점)";
+    }else if(res && res.reason === "max_reached"){
+      btn.textContent = "완료 (오늘 횟수 소진)";
+    }else{
+      btn.textContent = "완료";
+    }
+    setTimeout(() => { show("s-who"); drawBoard(); }, 900);
+  }catch(e){
+    err.textContent = "기록에 실패했습니다 · 잠시 후 다시 눌러주세요";
+    btn.disabled = false; btn.textContent = "시청완료";
+  }
+};
 document.getElementById("timer-start").onclick = () => {
   try{
     timerAudioCtx = timerAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
