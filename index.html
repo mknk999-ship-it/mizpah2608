@@ -224,6 +224,18 @@ body{
 .mission-play-overlay:hover,.mission-play-overlay:focus-visible{background:rgba(0,0,0,.4)}
 .mission-play-overlay.hide{display:none}
 .mission-play-overlay svg{width:60px;height:60px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+.mission-fullscreen-btn{
+  position:absolute;right:10px;bottom:10px;width:34px;height:34px;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.45);border:0;border-radius:7px;color:#FFF7F3;cursor:pointer;
+  transition:background .2s;
+}
+.mission-fullscreen-btn:hover,.mission-fullscreen-btn:focus-visible{background:rgba(0,0,0,.65)}
+.mission-fullscreen-btn svg{width:18px;height:18px}
+.mission-video-wrap:fullscreen{display:flex;align-items:center;justify-content:center;border-radius:0}
+.mission-video-wrap:fullscreen .mission-video{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+.mission-video-wrap:-webkit-full-screen{display:flex;align-items:center;justify-content:center;border-radius:0}
+.mission-video-wrap:-webkit-full-screen .mission-video{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
 
 /* 활동 기록 */
 .log-date{
@@ -819,10 +831,15 @@ body{
   <section id="s-mission" class="screen">
     <p class="who" id="mission-who">—</p>
     <p class="ask" style="font-size:17px;margin-bottom:22px">특별미션 영상</p>
-    <div class="mission-video-wrap">
+    <div class="mission-video-wrap" id="mission-video-wrap">
       <video id="mission-video" class="mission-video" src="mission-video.mp4" playsinline preload="metadata"></video>
       <button class="mission-play-overlay" id="mission-play-overlay" aria-label="재생">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="mission-fullscreen-btn" id="mission-fullscreen-btn" aria-label="전체화면">
+        <svg id="mission-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
       </button>
     </div>
     <button class="solid" id="mission-complete" disabled>시청완료</button>
@@ -2190,8 +2207,35 @@ document.getElementById("mission-play-overlay").onclick = () => {
 document.getElementById("mission-video").addEventListener("ended", () => {
   document.getElementById("mission-complete").disabled = false;
 });
+
+const FULLSCREEN_EXPAND_ICON = '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+const FULLSCREEN_COMPRESS_ICON = '<path d="M9 3v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 21v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
+function updateFullscreenIcon(){
+  const icon = document.getElementById("mission-fullscreen-icon");
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  icon.innerHTML = isFs ? FULLSCREEN_COMPRESS_ICON : FULLSCREEN_EXPAND_ICON;
+}
+document.getElementById("mission-fullscreen-btn").onclick = () => {
+  const v = document.getElementById("mission-video");
+  const wrap = document.getElementById("mission-video-wrap");
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }else if(v.webkitEnterFullscreen && !wrap.requestFullscreen){
+    try{ v.webkitEnterFullscreen(); }catch(e){}
+  }else if(wrap.requestFullscreen){
+    wrap.requestFullscreen().catch(() => {});
+  }else if(wrap.webkitRequestFullscreen){
+    wrap.webkitRequestFullscreen();
+  }
+};
+document.addEventListener("fullscreenchange", updateFullscreenIcon);
+document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
+
 document.getElementById("back-who-8").onclick = () => {
   document.getElementById("mission-video").pause();
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  }
   show("s-who");
 };
 document.getElementById("mission-complete").onclick = async () => {
