@@ -188,62 +188,6 @@ body{
 .leader-order-box{text-align:center;margin-top:22px}
 .leader-order-box.hide{display:none}
 
-.mission-box{
-  background:var(--paper-2);border:1px solid rgba(46,40,34,.1);border-radius:14px;
-  padding:20px 18px 18px;margin-bottom:28px;
-}
-.mission-eyebrow{
-  text-align:center;font-size:11.5px;letter-spacing:.2em;color:var(--ink-dim);margin-bottom:14px;
-}
-.mission-list{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
-.mission-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mission-name{font-size:13px;color:var(--ink);letter-spacing:.02em}
-.mission-days{display:flex;gap:5px}
-.mission-day{
-  width:14px;height:14px;border-radius:4px;flex:none;
-  background:var(--paper-3);border:1px solid rgba(46,40,34,.14);
-}
-.mission-day.orange{background:#E08D3C;border-color:#A65F1F}
-.mission-day.green{background:#7FA66B;border-color:#5E8651}
-.mission-cta{
-  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer;
-  background:var(--clay);border:0;border-radius:3px;color:#FFF7F3;
-  font-family:var(--body);font-weight:600;font-size:14px;letter-spacing:.1em;padding:15px;
-  transition:filter .2s;
-}
-.mission-cta:hover,.mission-cta:focus-visible{filter:brightness(1.08)}
-.mission-cta svg{width:15px;height:15px;flex:none}
-
-.mission-video-wrap{position:relative;margin-bottom:22px;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
-.mission-video{display:block;width:100%;aspect-ratio:16/9;background:#000;position:relative;z-index:0}
-.mission-controls{
-  position:absolute;inset:0;background:rgba(0,0,0,.18);z-index:1;
-  transition:opacity .25s;opacity:1;
-}
-.mission-controls.hide{opacity:0;pointer-events:none}
-.mission-playpause-btn{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:60px;height:60px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.35);border:0;cursor:pointer;color:#FFF7F3;
-  transition:background .2s;
-}
-.mission-playpause-btn:hover,.mission-playpause-btn:focus-visible{background:rgba(0,0,0,.5)}
-.mission-playpause-btn svg{width:30px;height:30px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
-.mission-fullscreen-btn{
-  position:absolute;right:10px;bottom:10px;width:34px;height:34px;
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.45);border:0;border-radius:7px;color:#FFF7F3;cursor:pointer;
-  transition:background .2s;
-}
-.mission-fullscreen-btn:hover,.mission-fullscreen-btn:focus-visible{background:rgba(0,0,0,.65)}
-.mission-fullscreen-btn svg{width:18px;height:18px}
-.mission-video-wrap.fake-fs{
-  position:fixed;inset:0;z-index:100;margin:0;border-radius:0;
-  display:flex;align-items:center;justify-content:center;
-}
-.mission-video-wrap.fake-fs .mission-video{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
-
 /* 활동 기록 */
 .log-date{
   text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
@@ -693,15 +637,6 @@ body{
 
   <section id="s-who" class="screen on">
 
-    <div class="mission-box" id="mission-box">
-      <p class="mission-eyebrow">이번주 특별미션</p>
-      <div class="mission-list" id="mission-list"></div>
-      <button class="mission-cta" id="mission-cta">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        <span>특별미션</span>
-      </button>
-    </div>
-
     <p class="ask">당신은 누구입니까?</p>
     <p class="sub">이름을 고르면 그 이름으로 기록됩니다</p>
 
@@ -826,34 +761,6 @@ body{
     <button class="solid timer-stop hide" id="timer-stop">종료</button>
     <p class="timer-note" id="timer-note"></p>
     <button class="back" id="back-who-7">← 처음으로</button>
-  </section>
-
-  <section id="s-mission-pick" class="screen">
-    <p class="ask">당신은 누구입니까?</p>
-    <p class="sub">이름을 고르면 특별미션 영상을 시청합니다</p>
-    <div class="names" id="mission-names"><p class="loading">이름을 불러오는 중…</p></div>
-    <button class="back" id="back-who-9">← 처음으로</button>
-  </section>
-
-  <section id="s-mission" class="screen">
-    <p class="who" id="mission-who">—</p>
-    <p class="ask" style="font-size:17px;margin-bottom:22px">특별미션 영상</p>
-    <div class="mission-video-wrap" id="mission-video-wrap">
-      <video id="mission-video" class="mission-video" src="mission-video.mp4" playsinline preload="metadata"></video>
-      <div class="mission-controls" id="mission-controls">
-        <button class="mission-playpause-btn" id="mission-playpause-btn" aria-label="재생/일시정지">
-          <svg id="mission-playpause-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <button class="mission-fullscreen-btn" id="mission-fullscreen-btn" aria-label="전체화면">
-          <svg id="mission-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-    <button class="solid" id="mission-complete" disabled>시청완료</button>
-    <p class="err" id="mission-err"></p>
-    <button class="back" id="back-who-8">← 처음으로</button>
   </section>
 
   <section id="s-rank" class="screen">
@@ -1588,57 +1495,6 @@ function buildNames(){
     b.onclick = () => { me = n; openChoose(); };
     box.appendChild(b);
   });
-  buildMissionList();
-  buildMissionNames();
-}
-
-/* ── 이번 주 특별미션 ───────────────────────── */
-
-function buildMissionList(){
-  const box = document.getElementById("mission-list");
-  if(!box) return;
-  box.innerHTML = "";
-  NAMES.forEach(n => {
-    const d = data[n] || {};
-    const daysHTML = MISSION_DAYS.map(k => {
-      const c = d[k] || 0;
-      const cls = c >= 2 ? " green" : c >= 1 ? " orange" : "";
-      return '<span class="mission-day' + cls + '"></span>';
-    }).join("");
-    box.innerHTML +=
-      '<div class="mission-row"><span class="mission-name">' + n + '</span>' +
-      '<div class="mission-days">' + daysHTML + '</div></div>';
-  });
-}
-
-function buildMissionNames(){
-  const box = document.getElementById("mission-names");
-  if(!box) return;
-  box.innerHTML = "";
-  NAMES.forEach(n => {
-    const b = document.createElement("button");
-    b.className = "name";
-    b.innerHTML = '<span>' + n + '</span>';
-    b.onclick = () => { me = n; openMissionVideo(); };
-    box.appendChild(b);
-  });
-}
-
-function openMissionVideo(){
-  document.getElementById("mission-who").textContent = me;
-  const v = document.getElementById("mission-video");
-  v.pause();
-  v.currentTime = 0;
-  clearTimeout(missionControlsTimer);
-  document.getElementById("mission-controls").classList.remove("hide");
-  exitFakeFullscreen();
-  updatePlayPauseIcon();
-  updateFullscreenIcon();
-  const btn = document.getElementById("mission-complete");
-  btn.disabled = true;
-  btn.textContent = "시청완료";
-  document.getElementById("mission-err").textContent = "";
-  show("s-mission");
 }
 
 /* ── 터치 입력 ────────────────────────────── */
@@ -2210,103 +2066,6 @@ document.querySelectorAll("#pray-picker .method-opt").forEach(b => {
 document.getElementById("go-timer").onclick = () => openTimer();
 document.getElementById("back-who-7").onclick = () => { stopTimer(); show("s-who"); };
 
-document.getElementById("mission-cta").onclick = () => show("s-mission-pick");
-document.getElementById("back-who-9").onclick = () => show("s-who");
-
-const PLAY_ICON = '<path d="M8 5v14l11-7z"/>';
-const PAUSE_ICON = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
-let missionControlsTimer = null;
-
-function updatePlayPauseIcon(){
-  const v = document.getElementById("mission-video");
-  document.getElementById("mission-playpause-icon").innerHTML = v.paused ? PLAY_ICON : PAUSE_ICON;
-}
-function showMissionControls(){
-  const controls = document.getElementById("mission-controls");
-  controls.classList.remove("hide");
-  clearTimeout(missionControlsTimer);
-  const v = document.getElementById("mission-video");
-  if(!v.paused){
-    missionControlsTimer = setTimeout(() => controls.classList.add("hide"), 2500);
-  }
-}
-document.getElementById("mission-video-wrap").addEventListener("click", showMissionControls);
-document.getElementById("mission-playpause-btn").onclick = (e) => {
-  e.stopPropagation();
-  const v = document.getElementById("mission-video");
-  if(v.paused) v.play(); else v.pause();
-};
-document.getElementById("mission-video").addEventListener("play", () => { updatePlayPauseIcon(); showMissionControls(); });
-document.getElementById("mission-video").addEventListener("pause", () => { updatePlayPauseIcon(); showMissionControls(); });
-document.getElementById("mission-video").addEventListener("ended", () => {
-  document.getElementById("mission-complete").disabled = false;
-  updatePlayPauseIcon();
-  showMissionControls();
-});
-
-const FULLSCREEN_EXPAND_ICON = '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>';
-const FULLSCREEN_COMPRESS_ICON = '<path d="M9 3v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 21v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/>';
-let missionWrapHomeParent = null;
-let missionWrapHomeNext = null;
-function updateFullscreenIcon(){
-  const wrap = document.getElementById("mission-video-wrap");
-  const icon = document.getElementById("mission-fullscreen-icon");
-  icon.innerHTML = wrap.classList.contains("fake-fs") ? FULLSCREEN_COMPRESS_ICON : FULLSCREEN_EXPAND_ICON;
-}
-/* position:fixed의 containing block은 "transform이 none이 아닌" 조상에 갇히는데,
-   .screen.on의 진입 애니메이션(both)이 끝난 뒤에도 transform이 matrix(1,0,0,1,0,0)
-   으로 남아 전체화면 오버레이가 화면 전체를 덮지 못하는 문제가 있어, 전체화면 동안
-   video-wrap을 body 바로 아래로 옮겨 이 조상 체인을 벗어나게 한다 */
-function enterFakeFullscreen(){
-  const wrap = document.getElementById("mission-video-wrap");
-  missionWrapHomeParent = wrap.parentNode;
-  missionWrapHomeNext = wrap.nextSibling;
-  document.body.appendChild(wrap);
-  wrap.classList.add("fake-fs");
-}
-function exitFakeFullscreen(){
-  const wrap = document.getElementById("mission-video-wrap");
-  if(missionWrapHomeParent){
-    missionWrapHomeParent.insertBefore(wrap, missionWrapHomeNext);
-  }
-  wrap.classList.remove("fake-fs");
-}
-document.getElementById("mission-fullscreen-btn").onclick = (e) => {
-  e.stopPropagation();
-  const wrap = document.getElementById("mission-video-wrap");
-  if(wrap.classList.contains("fake-fs")) exitFakeFullscreen();
-  else enterFakeFullscreen();
-  updateFullscreenIcon();
-  showMissionControls();
-};
-
-document.getElementById("back-who-8").onclick = () => {
-  document.getElementById("mission-video").pause();
-  clearTimeout(missionControlsTimer);
-  exitFakeFullscreen();
-  show("s-who");
-};
-document.getElementById("mission-complete").onclick = async () => {
-  const btn = document.getElementById("mission-complete");
-  const err = document.getElementById("mission-err");
-  btn.disabled = true; btn.textContent = "저장하는 중…"; err.textContent = "";
-  try{
-    const res = await rpc("add_mission", { p_name: me });
-    await load();
-    if(res && res.scored){
-      logActivity(currentWeekKey(), "mission", me + "님이 특별미션 영상을 시청했습니다 (+10점)");
-      btn.textContent = "완료 (+10점)";
-    }else if(res && res.reason === "max_reached"){
-      btn.textContent = "완료 (오늘 횟수 소진)";
-    }else{
-      btn.textContent = "완료";
-    }
-    setTimeout(() => { show("s-who"); drawBoard(); }, 900);
-  }catch(e){
-    err.textContent = "기록에 실패했습니다 · 잠시 후 다시 눌러주세요";
-    btn.disabled = false; btn.textContent = "시청완료";
-  }
-};
 document.getElementById("timer-start").onclick = () => {
   try{
     timerAudioCtx = timerAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
